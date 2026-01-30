@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Hybrid Shop | Elite Kicks & Crowns</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+      body {
+        font-family: 'Inter', sans-serif;
+        background-color: #1A1A1A;
+        color: white;
+      }
+      .font-heading {
+        font-family: 'Bebas Neue', cursive;
+      }
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+      ::-webkit-scrollbar-track { background: #1A1A1A; }
+      ::-webkit-scrollbar-thumb {
+        background: #333;
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover { background: #FF5F1F; }
+      
+      @keyframes marquee {
+        0% { transform: translateX(0); }
+        100% { transform: translateX(-50%); }
+      }
+      .animate-marquee {
+        display: flex;
+        width: 200%;
+        animation: marquee 40s linear infinite;
+      }
+      .product-card-hover:hover .hover-overlay {
+        opacity: 1;
+      }
+      .product-card-hover:hover img.main-img {
+        transform: scale(1.1);
+        filter: grayscale(100%) blur(2px);
+      }
+    </style>
+    <script type="importmap">
+    {
+      "imports": {
+        "react": "https://esm.sh/react@19.0.0",
+        "react-dom/client": "https://esm.sh/react-dom@19.0.0/client",
+        "lucide-react": "https://esm.sh/lucide-react@0.460.0"
+      }
+    }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module">
+      import React, { useState, useEffect, useMemo } from 'react';
+      import ReactDOM from 'react-dom/client';
+      import { 
+        ShoppingBag, Menu, X, ChevronRight, ArrowDown, ShoppingCart, 
+        Eye, Calculator, Truck, MapPin, Box, ShieldCheck, CreditCard, 
+        Send, Instagram, Twitter, Facebook, ExternalLink, MessageCircle,
+        Shield, Clock
+      } from 'lucide-react';
+
+      // --- FULL PRODUCT DATABASE ---
+      const PRODUCTS = [
+        // SNEAKERS (12)
+        { id: 's1', name: 'Jordan 4 Retro "Industrial Blue"', price: 5400, image: 'https://i.pinimg.com/originals/3b/c9/be/3bc9be98f985003a5b0ec95e8b009c9d.jpg', category: 'Sneakers' },
+        { id: 's2', name: 'Nike Air Max Portal "Racer Blue"', price: 2800, image: 'https://sneakerbardetroit.com/wp-content/uploads/2024/06/Nike-Air-Max-Portal-Racer-Blue-HF3053-005-1068x762.jpg', category: 'Sneakers' },
+        { id: 's3', name: 'Nike Air Max 97 "Michigan"', price: 3499, image: 'https://sneakerbardetroit.com/wp-content/uploads/2023/04/Nike-Air-Max-97-Michigan-Release-Date.jpg', category: 'Sneakers' },
+        { id: 's4', name: 'Nike Runtekk "Summit White"', price: 2200, image: 'https://sneakernews.com/wp-content/uploads/2023/03/Nike-Runtekk-Summit-White-Metallic-Silver-FD0736-100-4.jpg', category: 'Sneakers' },
+        { id: 's5', name: 'Jordan 1 Retro High "UNC"', price: 4200, image: 'https://i.pinimg.com/originals/1c/28/54/1c285482ca1cb2a1d3132bca9def582b.jpg', category: 'Sneakers' },
+        { id: 's6', name: 'Jordan 4 "Military Black"', price: 7800, image: 'https://i.pinimg.com/originals/7a/4a/77/7a4a77658399d7abc9163455ff62accb.jpg', category: 'Sneakers' },
+        { id: 's7', name: 'Puma Suede XL "Levels"', price: 2100, image: 'https://cdna.lystit.com/photos/puma/96768e92/puma-Cold-Green-Frosted-Ivory-Black-Suede-Xl-Levels-Sneakers.jpeg', category: 'Sneakers' },
+        { id: 's8', name: 'Puma 180 "Frosted Ivory"', price: 2400, image: 'https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,w_706,h_706/global/395205/21/sv04/fnd/MEX/fmt/png/', category: 'Sneakers' },
+        { id: 's9', name: 'Puma 180 "Grey/White"', price: 2400, image: 'https://images.puma.net/images/395205/08/sv01/fnd/KSA/', category: 'Sneakers' },
+        { id: 's10', name: 'Jordan 1 "Lost & Found"', price: 7200, image: 'https://images.unsplash.com/photo-1514989940723-e8e51635b782?auto=format&fit=crop&q=80&w=1200', category: 'Sneakers' },
+        { id: 's11', name: 'New Balance 530 "Oasis"', price: 2600, image: 'https://i5.walmartimages.com/seo/MR530EA-Mens-New-Balance-530-WHITE-BLUE-OASIS_d63ebab0-ffc8-41cb-b185-1fcb05b10e01.da4dc47a25ada0bb188cd7a0a83008ff.jpeg?odnHeight=580&odnWidth=580&odnBg=FFFFFF', category: 'Sneakers' },
+        { id: 's12', name: 'Air Max 1 "Deep Royal Blue"', price: 3100, image: 'https://sneakernews.com/wp-content/uploads/2023/03/nike-air-max-1-deep-royal-blue-FD9082-100-6.jpg', category: 'Sneakers' },
+
+        // FITTED CAPS (12)
+        { id: 'c1', name: 'Dodgers Essential Red', price: 1100, image: 'https://static.caphunters.com/13492-large_default/new-era-flat-brim-59fifty-essential-los-angeles-dodgers-mlb-red-fitted-cap.jpg', category: 'Caps' },
+        { id: 'c2', name: 'Dodgers Essential Black', price: 1100, image: 'https://static.caphunters.ie/13487-large_default/new-era-flat-brim-59fifty-essential-los-angeles-dodgers-mlb-black-fitted-cap.jpg', category: 'Caps' },
+        { id: 'c3', name: 'White Sox Classic Black', price: 1250, image: 'https://cdn.shopify.com/s/files/1/2526/3006/products/thumb_6_d9c68af2-74fd-484b-81e6-aef28fc27d51_1024x1024.png?v=1658492228', category: 'Caps' },
+        { id: 'c4', name: 'Yankees World Series Patch', price: 1300, image: 'https://www.fittedhats.com/cdn/shop/products/NYY-636878WS.jpg?v=1633501875', category: 'Caps' },
+        { id: 'c5', name: 'Atlanta Braves Navy/Red', price: 1150, image: 'https://cdn.shopify.com/s/files/1/2526/3006/products/46265__85969.1655418124_1024x1024.png?v=1655812453', category: 'Caps' },
+        { id: 'c6', name: 'Pittsburgh Pirates Yellow', price: 1200, image: 'https://slimages.macysassets.com/is/image/MCY/products/1/optimized/25377751_fpx.tif?wid=1200&fmt=jpeg', category: 'Caps' },
+        { id: 'c7', name: 'Yankees 99 WS Icy Bottom', price: 1450, image: 'https://usacapking.com/cdn/shop/products/NewYorkYankees99WS59FIFTYNewEraNavyFittedHatIcyBottom.jpg?v=1663952602', category: 'Caps' },
+        { id: 'c8', name: 'LA Dodgers Script Royal', price: 1250, image: 'https://www.neweracap.co.za/cdn/shop/files/60503493_c146845d-b869-4deb-b6e2-acf08f9bf1cd_3000x.jpg?v=1713360684', category: 'Caps' },
+        { id: 'c9', name: 'The 7 Line Retro Fitted', price: 1350, image: 'https://the7line.com/cdn/shop/files/retrofitted_2048x.jpg?v=1691686840', category: 'Caps' },
+        { id: 'c10', name: 'NY Mets White/Blue Classic', price: 1200, image: 'https://coliseumsports.com/cdn/shop/products/NEWYORKMETSWHITE-BLUE70685056_6NEWYORKMETSWHITE-BLUE70685056_e586f446-ef14-47e8-b40e-1c6f3d3b4ed6.jpg?v=1663202845', category: 'Caps' },
+        { id: 'c11', name: 'Fear of God Essentials', price: 1800, image: 'https://n.nordstrommedia.com/id/sr3/67348c22-d5eb-4b20-9cb4-d644e9ceab2d.jpeg?w=780&h=838', category: 'Caps' },
+        { id: 'c12', name: 'Chrome Hearts Custom Cross', price: 2500, image: 'https://di2ponv0v5otw.cloudfront.net/posts/2024/10/07/67041192fbae9550857e65bf/m_670411be9ceaf71256ec1356.jpeg', category: 'Caps' },
+
+        // LOAFERS (8)
+        { id: 'l1', name: 'Elite Tassel Noir', price: 3500, image: 'https://cdn.mos.cms.futurecdn.net/whowhatwear/posts/200976/best-loafers-200976-1662419097518-main.jpg?interlace=true&quality=70', category: 'Loafers' },
+        { id: 'l2', name: 'Heritage Patent Penny', price: 2800, image: 'https://di2ponv0v5otw.cloudfront.net/posts/2024/02/25/65dba844bd0629f64a7a7493/m_65dba8558bb2e2c5c073be58.jpg', category: 'Loafers' },
+        { id: 'l3', name: 'Madewell Classic', price: 3200, image: 'https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/1674246254-loafers-for-women-madewell-1674246238.png?crop=1xw:0.9797768479776848xh;center,top&resize=980:*', category: 'Loafers' },
+        { id: 'l4', name: 'Harper Butter Loafer', price: 2900, image: 'https://nedastore.com/cdn/shop/products/HARPER-Loafers_butter_1.jpg?v=1638309433', category: 'Loafers' },
+        { id: 'l5', name: 'Duke & Dexter White', price: 4200, image: 'https://dukeanddexter.com/cdn/shop/products/DD-1022-1-8060_OFFWhiteBG-Hires_600X600.jpg?v=1678358746', category: 'Loafers' },
+        { id: 'l6', name: 'Sezane Parisian Chic', price: 3800, image: 'https://media.sezane.com/image/upload/c_crop,fl_progressive:semi,h_1,q_auto:best,w_0.83916083916084,x_0.08041958041958,y_0/c_scale,w_767/j6gluk25gy43h5vxaujp.jpg', category: 'Loafers' },
+        { id: 'l7', name: 'Urban Smooth Loafer', price: 2200, image: 'https://img.kwcdn.com/product/Fancyalgo/VirtualModelMatting/adafbff921fc99c6b18979e99aec8b18.jpg', category: 'Loafers' },
+        { id: 'l8', name: 'Miorah Luxe Leather', price: 3100, image: 'https://assets.myntassets.com/h_200,w_200,c_fill,g_auto/h_1440,q_100,w_1080/v1/assets/images/31397514/2024/11/19/35fb6717-7737-4416-ae54-4939eeedfd261732013814878-MIORAH-Women-Solid-Leather-Western---Embellished-Lightweight-1.jpg', category: 'Loafers' },
+
+        // JEWELRY (8 - 5 & 6 removed)
+        { id: 'j1', name: 'Elite Iced Ring', price: 3200, image: 'https://i.pinimg.com/474x/83/03/9b/83039b3155b14ae2fb2ef2f2c14acdef.jpg', category: 'Jewelry' },
+        { id: 'j2', name: 'Heritage Gold Essentials', price: 12400, image: 'https://cdn.shopify.com/s/files/1/2155/0791/files/GIFT_-OF-GOLD-_750x600-min.jpg?v=1691391749', category: 'Jewelry' },
+        { id: 'j3', name: 'VVS Iced Compass', price: 5800, image: 'https://static.helloice.com/productimages/2024/1/HO310/1745001956860104704.jpg', category: 'Jewelry' },
+        { id: 'j4', name: 'Gold Link Selection', price: 4500, image: 'https://cdn.shopify.com/s/files/1/2155/0791/files/2.jpg?v=1691392694', category: 'Jewelry' },
+        { id: 'j7', name: '14K Gold Cuban Link', price: 8500, image: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&q=80&w=1200', category: 'Jewelry' },
+        { id: 'j8', name: 'Iced-Out Skeleton Watch', price: 12400, image: 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&q=80&w=1200', category: 'Jewelry' },
+        { id: 'j9', name: 'Diamond Tennis Bracelet', price: 9800, image: 'https://images.unsplash.com/photo-1635767798638-3e25273a8236?auto=format&fit=crop&q=80&w=1200', category: 'Jewelry' },
+        { id: 'j10', name: 'Onyx Pendant Chain', price: 4500, image: 'https://images.unsplash.com/photo-1611652022419-a9419f74343d?auto=format&fit=crop&q=80&w=1200', category: 'Jewelry' },
+
+        // JEANS (8)
+        { id: 'jn1', name: 'Carpenter Loose Indigo', price: 1200, image: 'https://aesthelook.com/wp-content/uploads/2023/05/42914-vgwzsr.jpg', category: 'Jeans' },
+        { id: 'jn2', name: 'Urban Wide Leg Denim', price: 950, image: 'https://img.ltwebstatic.com/images3_pi/2024/10/25/a4/17298198731b9e559671b5185de54c7f015da5b5d7_thumbnail_900x.jpg', category: 'Jeans' },
+        { id: 'jn3', name: 'Classic Street Baggy', price: 1100, image: 'https://img.ltwebstatic.com/images3_pi/2024/08/12/9d/1723468158cfcf24a8dd4693576a0f5bf21f9b4db8_thumbnail_600x.jpg', category: 'Jeans' },
+        { id: 'jn4', name: 'Skater Stacked Blue', price: 1350, image: 'https://media-photos.depop.com/b1/406913/2000042841_59a4e729360a42fba061a2bae9721bd6/P0.jpg', category: 'Jeans' },
+        { id: 'jn5', name: 'Workwear Loose Fit', price: 1450, image: 'https://img.ltwebstatic.com/images3_pi/2024/09/11/a4/172603197526470e4c588d991af4468fa8c336f8de_thumbnail_900x.webp', category: 'Jeans' },
+        { id: 'jn6', name: 'Heritage Baggy Cut', price: 1050, image: 'https://raejeans.com/cdn/shop/products/S1d1c2427235f4f769cf54b9998233af3J.jpg?v=1692253965', category: 'Jeans' },
+        { id: 'jn7', name: 'Straight Leg Vintage', price: 1150, image: 'https://i5.walmartimages.com/seo/4T-Boys-Pants-Jeans-Boy-s-Hole-Straight-Leg-Jeans-Loose-Denim-Pants-with-Pockets-Vintage-Wide-Leg-Loose-Jeans-Elastic-Waist-Casual-Pants_c6a6beb6-99ca-4f6b-b2bf-0e69107f8d3c.f58056e08b05fea7883b903c420fd396.jpeg', category: 'Jeans' },
+        { id: 'jn8', name: 'Cargo Pocket Baggy', price: 1250, image: 'https://i5.walmartimages.com/seo/RMGVDSD-Boys-Baggy-Jeans-Kids-Casual-Straight-Wide-Leg-Cargo-Jeans-Loose-Fit-Denim-Pants-Trousers-Streetwear-Leisure-Trendy-Jeans-Pant-11-12-Years_2130cb93-feb5-4bf3-b279-a47194ab0939.28bd8f7e1c9cdb67d3d47219b5a47b8c.jpeg', category: 'Jeans' },
+
+        // JACKETS (12)
+        { id: 'jk1', name: 'Puffer Down Shield', price: 1200, image: 'https://cdn.media.amplience.net/i/mrpricegroup/01_106476225_SI_00', category: 'Jackets' },
+        { id: 'jk2', name: 'Retro Varsity Bomber', price: 2800, image: 'https://is4.revolveassets.com/images/p4/n/z/SCIL-WO16_V1.jpg', category: 'Jackets' },
+        { id: 'jk3', name: 'Elite Wool Overcoat', price: 3500, image: 'https://is4.revolveassets.com/images/p4/n/uv/ASTR-WO49_V3.jpg', category: 'Jackets' },
+        { id: 'jk4', name: 'Street Shadow Parka', price: 2200, image: 'https://cdn.shopify.com/s/files/1/0293/9277/products/10-05-22Studio3_KJ_IM_14-55-02_102_NHWJ3344_Black_0870_KS_1200x1200.jpg?v=1665010685', category: 'Jackets' },
+        { id: 'jk5', name: 'Vintage Leather Trucker', price: 4200, image: 'https://i.etsystatic.com/26422871/r/il/04f074/4466109509/il_fullxfull.4466109509_jq7e.jpg', category: 'Jackets' },
+        { id: 'jk6', name: 'Quilted Biker Shield', price: 3100, image: 'https://i.pinimg.com/originals/53/b8/94/53b8945c3da433401cc51e8cc717ad45.jpg', category: 'Jackets' },
+        { id: 'jk7', name: 'Heritage Shearling', price: 4500, image: 'https://img.abercrombie.com/is/image/anf/KIC_122-3590-1025-400_prod1?policy=product-large', category: 'Jackets' },
+        { id: 'jk8', name: 'Classic Leather Trucker', price: 3800, image: 'https://www.starsjackets.com/wp-content/uploads/2020/06/Men%E2%80%99s-Leather-Classic-Trucker-Jacket.jpg', category: 'Jackets' },
+        { id: 'jk9', name: 'Luxe Quilted Moto', price: 4800, image: 'https://cdn.lookastic.com/black-quilted-leather-biker-jacket/biker-jacket-black-original-355908.jpg', category: 'Jackets' },
+        { id: 'jk10', name: 'Stealth Bomber V2', price: 2600, image: 'https://i.pinimg.com/originals/f6/51/3d/f6513deeb6a312151bcf52c71bfbb9f9.png', category: 'Jackets' },
+        { id: 'jk11', name: 'Minimalist Tech Parka', price: 3400, image: 'https://lagarconne.com/cdn/shop/products/209_10.08.19_45_3679_grande.jpg?v=1570653100', category: 'Jackets' },
+        { id: 'jk12', name: 'Custom Street Shield', price: 3900, image: 'https://i.pinimg.com/originals/29/1c/99/291c9993f206c1ace03d4ec84c20ec9f.jpg', category: 'Jackets' },
+
+        // TEES (12)
+        { id: 't1', name: 'Street Vintage Graphic', price: 450, image: 'https://i.pinimg.com/originals/55/44/47/5544472107fcb2e01f139531fd56d70b.jpg', category: 'Tees' },
+        { id: 't2', name: 'Urban Shadow Drop', price: 550, image: 'https://down-sg.img.susercontent.com/file/sg-11134201-7rbk0-lkuults8qnc257', category: 'Tees' },
+        { id: 't3', name: 'Heritage Street Print', price: 400, image: 'https://i.pinimg.com/originals/73/70/e7/7370e7870c131acfecaea38797ca238e.jpg', category: 'Tees' },
+        { id: 't4', name: 'Retro Urban Graphic', price: 650, image: 'https://i.etsystatic.com/55009682/r/il/e5d25d/6317060788/il_1588xN.6317060788_aqf7.jpg', category: 'Tees' },
+        { id: 't5', name: 'Studio Street Tee', price: 480, image: 'https://cdn.shopify.com/s/files/1/0558/6413/1764/files/7_eb383af9-9b37-45c8-b41a-fc3d5c56ada1.jpg?v=1647597798', category: 'Tees' },
+        { id: 't6', name: 'Culture Kings Essential', price: 520, image: 'https://www.culturekings.com/cdn/shop/products/08000433-YW100_normal_0000040_1024x1024.jpg?v=1607689768', category: 'Tees' },
+        { id: 't7', name: 'Vintage Soul Print', price: 460, image: 'https://i.etsystatic.com/28757828/r/il/928e57/4971309510/il_600x600.4971309510_mjcp.jpg', category: 'Tees' },
+        { id: 't8', name: 'Galxboy Elite Blue', price: 590, image: 'https://galxboy.co.za/cdn/shop/files/20E3E53A-8CAF-482E-92B6-C130867090A4_640x640_crop_center.jpg?v=1717190897', category: 'Tees' },
+        { id: 't9', name: 'Galxboy Street Signature', price: 590, image: 'https://galxboy.co.za/cdn/shop/files/692F3796-2E9C-43BD-88FB-E50D466A79DF_375x375_crop_center.jpg?v=1717190897', category: 'Tees' },
+        { id: 't10', name: 'Midnight Culture Drop', price: 540, image: 'https://www.culturekings.com/cdn/shop/products/08001142-YW100_mens_0010_1024x1024.jpg?v=1662684575', category: 'Tees' },
+        { id: 't11', name: 'IGT Premium Heavyweight', price: 680, image: 'https://theigt.com/cdn/shop/products/23_iGT2_21-05-03-4272_1a488429-34c1-45e6-b324-ebf986356a25_740x.webp?v=1680000344', category: 'Tees' },
+        { id: 't12', name: 'BTS Ride Oversized Tee', price: 650, image: 'https://images.bewakoof.com/original/women-s-purple-bts-ride-graphic-printed-oversized-t-shirt-616935-1693895804-1.jpg', category: 'Tees' },
+      ];
+
+      const PROVINCES = ['Gauteng', 'Western Cape', 'KwaZulu-Natal', 'Eastern Cape', 'Free State', 'Limpopo', 'Mpumalanga', 'North West', 'Northern Cape'];
+      const SOCIAL_PHOTOS = [
+        'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&q=80&w=600',
+        'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&q=80&w=600',
+        'https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&q=80&w=600',
+        'https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?auto=format&fit=crop&q=80&w=600',
+        'https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&q=80&w=600'
+      ];
+
+      // --- COMPONENTS ---
+
+      const Header = ({ activePage, setPage }) => {
+        const [isScrolled, setIsScrolled] = useState(false);
+        const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+        useEffect(() => {
+          const handleScroll = () => setIsScrolled(window.scrollY > 20);
+          window.addEventListener('scroll', handleScroll);
+          return () => window.removeEventListener('scroll', handleScroll);
+        }, []);
+
+        const navItems = [
+          { label: 'Drops', page: 'drops' },
+          { label: 'Sneakers', page: 'sneakers' },
+          { label: 'Caps', page: 'caps' },
+          { label: 'Loafers', page: 'loafers' },
+          { label: 'Jeans', page: 'jeans' },
+          { label: 'Tees', page: 'tees' },
+          { label: 'Jackets', page: 'jackets' },
+          { label: 'Ice', page: 'jewelry' },
+        ];
+
+        return React.createElement('nav', {
+          className: `fixed top-0 w-full z-50 transition-all duration-300 ${isScrolled || activePage !== 'home' ? 'bg-[#1A1A1A] py-4 border-b border-white/5 shadow-2xl' : 'bg-transparent py-6'}`
+        }, 
+          React.createElement('div', { className: "max-w-7xl mx-auto px-6 flex justify-between items-center" },
+            React.createElement('button', { onClick: () => { setPage('home'); window.scrollTo(0,0); }, className: "flex items-center gap-2 group" },
+              React.createElement('div', { className: "w-10 h-10 bg-[#FF5F1F] rounded flex items-center justify-center font-heading text-2xl" }, "HS"),
+              React.createElement('span', { className: "font-heading text-3xl tracking-tighter text-white" }, "THE HYBRID SHOP")
+            ),
+            React.createElement('div', { className: "hidden md:flex items-center gap-6 lg:gap-8" },
+              navItems.map(item => 
+                React.createElement('button', {
+                  key: item.page,
+                  onClick: () => { setPage(item.page); window.scrollTo(0,0); },
+                  className: `text-[10px] font-bold uppercase tracking-[0.15em] transition-all hover:tracking-[0.2em] ${activePage === item.page ? 'text-[#FF5F1F]' : 'text-gray-400 hover:text-white'}`
+                }, item.label)
+              ),
+              React.createElement('button', { className: "p-2 relative hover:text-[#FF5F1F] transition-colors" },
+                React.createElement(ShoppingBag, { className: "w-6 h-6 text-white" }),
+                React.createElement('span', { className: "absolute -top-1 -right-1 w-4 h-4 bg-[#FF5F1F] text-[8px] font-bold rounded-full flex items-center justify-center text-white" }, "0")
+              )
+            ),
+            React.createElement('button', { className: "md:hidden p-2 text-white", onClick: () => setMobileMenuOpen(!mobileMenuOpen) },
+              mobileMenuOpen ? React.createElement(X) : React.createElement(Menu)
+            )
+          ),
+          mobileMenuOpen && React.createElement('div', { className: "fixed inset-0 top-[73px] bg-[#1A1A1A] z-[40] md:hidden p-8 flex flex-col gap-6 animate-in slide-in-from-right duration-300 overflow-y-auto" },
+            navItems.map(item => 
+              React.createElement('button', {
+                key: item.page,
+                onClick: () => { setPage(item.page); setMobileMenuOpen(false); window.scrollTo(0,0); },
+                className: `text-4xl font-heading text-left ${activePage === item.page ? 'text-[#FF5F1F]' : 'text-white'}`
+              }, item.label)
+            )
+          )
+        );
+      };
+
+      const Hero = ({ onShopNow }) => React.createElement('section', { className: "relative min-h-screen flex items-center pt-20 overflow-hidden bg-[#1A1A1A]" },
+        React.createElement('div', { className: "absolute inset-0 z-0" },
+          React.createElement('img', { src: "https://images.unsplash.com/photo-1512374382149-4332c6c02151?auto=format&fit=crop&q=80&w=2000", className: "w-full h-full object-cover opacity-5 grayscale" }),
+          React.createElement('div', { className: "absolute inset-0 bg-gradient-to-t from-[#1A1A1A] via-transparent to-[#1A1A1A]/80" })
+        ),
+        React.createElement('div', { className: "relative z-10 max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-12 items-center" },
+          React.createElement('div', { className: "animate-in slide-in-from-left duration-700" },
+            React.createElement('div', { className: "inline-block px-3 py-1 bg-[#FF5F1F]/20 border border-[#FF5F1F]/40 text-[#FF5F1F] text-xs font-bold uppercase tracking-widest rounded-full mb-6" }, "THE HYBRID AUTHORITY"),
+            React.createElement('h1', { className: "text-6xl md:text-8xl font-heading leading-none mb-6" }, 
+              "STREET MEETS", React.createElement('br'),
+              React.createElement('span', { className: "text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-500 italic" }, "CLASSIC"), " ",
+              React.createElement('span', { className: "text-[#FF5F1F]" }, "UNITY"), "."
+            ),
+            React.createElement('p', { className: "text-lg text-gray-400 max-w-lg mb-10 uppercase tracking-tight leading-relaxed" }, 
+              "Curating elite kicks and crowns since the dawn of the hybrid era. Your fit, delivered nationwide with secure protocols."
+            ),
+            React.createElement('div', { className: "flex flex-col sm:flex-row gap-4" },
+              React.createElement('button', { onClick: onShopNow, className: "px-8 py-4 bg-[#FF5F1F] hover:bg-[#e0531b] text-white font-bold uppercase flex items-center justify-center gap-2 rounded-sm transform hover:scale-105 transition-all" }, 
+                "SHOP THE DROP", React.createElement(ChevronRight, { className: "w-5 h-5" })
+              ),
+              React.createElement('a', { href: "#shipping-calc", className: "px-8 py-4 border-2 border-white/10 text-white font-bold uppercase flex items-center justify-center gap-2 hover:border-[#FF5F1F] hover:text-[#FF5F1F] transition-all" }, 
+                "CALCULATE SHIPPING", React.createElement(ArrowDown, { className: "w-4 h-4" })
+              )
+            )
+          ),
+          React.createElement('div', { className: "hidden md:block relative animate-in zoom-in duration-1000" },
+            React.createElement('div', { className: "relative border border-white/10 p-4 bg-[#242424] rounded-2xl shadow-2xl rotate-1 overflow-hidden" },
+              React.createElement('img', { src: "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&q=80&w=1200", className: "rounded-xl w-full h-[550px] object-cover grayscale-[20%]" }),
+              React.createElement('div', { className: "absolute bottom-8 left-8 bg-[#FF5F1F] p-4 text-white font-heading text-4xl border-4 border-black -rotate-2 shadow-2xl" }, "HYBRID VAULT")
+            )
+          )
+        )
+      );
+
+      const ProductGrid = ({ categoryFilter, title, subtitle, onViewAll }) => {
+        const [zoom, setZoom] = useState(null);
+        const filtered = useMemo(() => {
+          return categoryFilter ? PRODUCTS.filter(p => p.category === categoryFilter) : PRODUCTS;
+        }, [categoryFilter]);
+
+        if (filtered.length === 0) return null;
+
+        // "Match Preview" logic: if it's a sneaker, find a cap.
+        const getMatch = (p) => {
+          if (p.category === 'Sneakers') {
+            const caps = PRODUCTS.filter(x => x.category === 'Caps');
+            return caps[Math.floor(Math.random() * caps.length)].image;
+          }
+          return null;
+        };
+
+        return React.createElement('section', { className: "py-24 px-6 bg-[#1A1A1A]" },
+          React.createElement('div', { className: "max-w-7xl mx-auto" },
+            React.createElement('div', { className: "flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4" },
+              React.createElement('div', null,
+                React.createElement('h2', { className: "text-5xl font-heading italic underline decoration-[#FF5F1F] decoration-4 underline-offset-8" }, title),
+                React.createElement('p', { className: "text-gray-400 mt-4 text-xs tracking-tight font-light uppercase" }, subtitle)
+              ),
+              onViewAll && React.createElement('button', { onClick: onViewAll, className: "text-xs font-bold uppercase tracking-widest text-[#FF5F1F] hover:underline" }, "VIEW FULL CATALOG")
+            ),
+            React.createElement('div', { className: "grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-12" },
+              filtered.map(p => {
+                const matchImg = getMatch(p);
+                return React.createElement('div', { key: p.id, className: "group relative product-card-hover" },
+                  React.createElement('div', { className: "relative aspect-[3/4] overflow-hidden bg-[#242424] rounded-lg border border-white/5 group-hover:border-[#FF5F1F]/30 transition-all duration-500" },
+                    React.createElement('img', { src: p.image, className: "main-img w-full h-full object-cover transition-transform duration-700" }),
+                    
+                    // Match Preview Hover Effect
+                    matchImg && React.createElement('div', { className: "hover-overlay absolute inset-0 opacity-0 transition-all duration-500 flex items-center justify-center" },
+                      React.createElement('img', { src: matchImg, className: "w-3/4 h-3/4 object-contain drop-shadow-2xl rotate-12" }),
+                      React.createElement('div', { className: "absolute bottom-4 left-0 right-0 text-center text-[8px] font-bold text-[#FF5F1F] uppercase tracking-[0.3em]" }, "MATCH PREVIEW")
+                    ),
+
+                    React.createElement('div', { className: "absolute inset-0 bg-gradient-to-t from-black/95 via-transparent opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-6" },
+                      React.createElement('button', { onClick: () => setZoom(p.image), className: "absolute top-4 right-4 p-2 bg-black/50 rounded-full text-white/50 hover:text-[#FF5F1F]" }, React.createElement(Eye, { className: "w-4 h-4" })),
+                      React.createElement('button', { className: "w-full bg-[#FF5F1F] text-white py-3 text-[10px] font-bold uppercase rounded translate-y-4 group-hover:translate-y-0 transition-transform flex items-center justify-center gap-2" }, React.createElement(ShoppingCart, { className: "w-3 h-3" }), "QUICK ADD")
+                    ),
+                    React.createElement('div', { className: "absolute top-4 left-4 px-3 py-1.5 bg-black/90 text-[8px] font-bold uppercase rounded-full text-[#FF5F1F] border border-[#FF5F1F]/30 italic" }, p.category.toUpperCase())
+                  ),
+                  React.createElement('div', { className: "mt-4 px-1 flex justify-between items-end" },
+                    React.createElement('div', null,
+                      React.createElement('h3', { className: "font-bold text-sm text-white group-hover:text-[#FF5F1F] transition-colors uppercase" }, p.name),
+                      React.createElement('p', { className: "text-gray-500 text-[10px] uppercase tracking-widest mt-1" }, "Authentic Selection")
+                    ),
+                    React.createElement('p', { className: "text-[#FF5F1F] font-heading text-2xl" }, "R" + p.price.toLocaleString())
+                  )
+                );
+              })
+            )
+          ),
+          zoom && React.createElement('div', { className: "fixed inset-0 z-[100] bg-black/95 flex items-center justify-center p-6", onClick: () => setZoom(null) },
+            React.createElement('button', { className: "absolute top-6 right-6 text-white hover:text-[#FF5F1F]" }, React.createElement(X, { className: "w-8 h-8" })),
+            React.createElement('img', { src: zoom, className: "max-w-full max-h-full rounded-lg shadow-2xl border-4 border-white/5" })
+          )
+        );
+      };
+
+      const ShippingCalculator = () => {
+        const [method, setMethod] = useState('');
+        const rates = { 'PAXI (Point-to-Point)': 60, 'Pudo (Locker-to-Locker)': 50, 'The Courier Guy (Door-to-Door)': 100 };
+        const rate = method ? rates[method] : null;
+        
+        return React.createElement('section', { id: "shipping-calc", className: "py-24 bg-[#111111] px-6 relative overflow-hidden" },
+          React.createElement('div', { className: "absolute -top-10 -right-20 text-[20rem] font-heading text-white/[0.02] uppercase select-none pointer-events-none" }, "LOGISTICS"),
+          React.createElement('div', { className: "max-w-4xl mx-auto relative z-10" },
+            React.createElement('div', { className: "text-center mb-16" },
+              React.createElement('h2', { className: "text-5xl font-heading italic" }, "GET IT DELIVERED ON YOUR TERMS"),
+              React.createElement('p', { className: "text-gray-400 uppercase text-xs tracking-widest mt-4" }, "Real-time quote engine for South Africa's elite courier protocols.")
+            ),
+            React.createElement('div', { className: "bg-[#1A1A1A] p-8 md:p-12 rounded-2xl border border-white/10 shadow-2xl" },
+              React.createElement('form', { className: "grid md:grid-cols-2 gap-8 items-center", onSubmit: e => e.preventDefault() },
+                React.createElement('div', { className: "space-y-6" },
+                  React.createElement('div', { className: "space-y-2" },
+                    React.createElement('label', { className: "text-[10px] font-bold text-gray-500 uppercase flex items-center gap-2" }, React.createElement(MapPin, { className: "w-3 h-3" }), "Step 1: Province"),
+                    React.createElement('select', { className: "w-full bg-[#242424] border border-white/5 p-4 rounded focus:border-[#FF5F1F] outline-none text-sm" }, 
+                      React.createElement('option', null, "Select Destination"),
+                      PROVINCES.map(p => React.createElement('option', { key: p }, p))
+                    )
+                  ),
+                  React.createElement('div', { className: "space-y-2" },
+                    React.createElement('label', { className: "text-[10px] font-bold text-gray-500 uppercase flex items-center gap-2" }, React.createElement(Box, { className: "w-3 h-3" }), "Step 2: Method"),
+                    React.createElement('select', { onChange: e => setMethod(e.target.value), className: "w-full bg-[#242424] border border-white/5 p-4 rounded focus:border-[#FF5F1F] outline-none text-sm" }, 
+                      React.createElement('option', { value: "" }, "Select Method"),
+                      Object.keys(rates).map(m => React.createElement('option', { key: m, value: m }, m))
+                    )
+                  ),
+                  React.createElement('div', { className: "space-y-2" },
+                    React.createElement('label', { className: "text-[10px] font-bold text-gray-500 uppercase flex items-center gap-2" }, React.createElement(Truck, { className: "w-3 h-3" }), "Step 3: Location"),
+                    React.createElement('input', { type: "text", placeholder: "Suburb / Postal Code", className: "w-full bg-[#242424] border border-white/5 p-4 rounded focus:border-[#FF5F1F] outline-none text-sm placeholder:text-gray-600" })
+                  ),
+                  React.createElement('button', { className: "w-full bg-[#FF5F1F] py-4 font-bold uppercase rounded shadow-lg shadow-[#FF5F1F]/20 hover:bg-[#e0531b] transition-all" }, "RUN PROTOCOL")
+                ),
+                React.createElement('div', { className: "text-center md:text-left flex flex-col justify-center border-l border-white/5 pl-0 md:pl-8 h-full" },
+                  rate ? React.createElement('div', { className: "animate-in fade-in slide-in-from-left" },
+                    React.createElement('p', { className: "text-xs font-bold text-gray-500 uppercase tracking-widest mb-1" }, "Estimated Shipping:"),
+                    React.createElement('p', { className: "text-[#FF5F1F] text-7xl font-heading" }, "R" + rate.toFixed(2)),
+                    React.createElement('p', { className: "text-gray-500 text-[10px] mt-4 uppercase leading-relaxed" }, "We ship via PAXI, Pudo, or Door-to-Door. Logistics are calculated based on your location.")
+                  ) : React.createElement('p', { className: "text-gray-500 italic text-sm" }, "Enter your details above to calculate real-time delivery expenses.")
+                )
+              )
+            )
+          )
+        );
+      };
+
+      const SocialTicker = () => React.createElement('section', { className: "py-24 bg-[#1A1A1A] overflow-hidden border-t border-white/5" },
+        React.createElement('div', { className: "text-center mb-16 px-6" },
+          React.createElement('h2', { className: "text-5xl font-heading italic" }, "JOIN THE ROSTER"),
+          React.createElement('p', { className: "text-gray-400 text-xs tracking-widest mt-4 uppercase" }, "Visual validation from our global network.")
+        ),
+        React.createElement('div', { className: "animate-marquee flex gap-4 mb-20 whitespace-nowrap py-4 border-y border-white/5" },
+          [...SOCIAL_PHOTOS, ...SOCIAL_PHOTOS, ...SOCIAL_PHOTOS].map((s, i) => React.createElement('div', { key: i, className: "w-[300px] aspect-square rounded-lg overflow-hidden shrink-0 group relative" },
+            React.createElement('img', { src: s, className: "w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700" }),
+            React.createElement('div', { className: "absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center" }, React.createElement(Instagram, { className: "text-white w-8 h-8" }))
+          ))
+        ),
+        React.createElement('div', { className: "max-w-7xl mx-auto px-6 grid md:grid-cols-3 gap-8" },
+          [
+            { icon: React.createElement(ShieldCheck, { className: "w-8 h-8 text-[#FF5F1F]" }), label: '100% Authentic', sub: 'Verified Protocols Only' },
+            { icon: React.createElement(CreditCard, { className: "w-8 h-8 text-[#FF5F1F]" }), label: 'Secure Payments', sub: 'Encrypted Checkout' },
+            { icon: React.createElement(Truck, { className: "w-8 h-8 text-[#FF5F1F]" }), label: 'Tracked Shipping', sub: 'Real-time Deployment' }
+          ].map((badge, i) => React.createElement('div', { key: i, className: "bg-[#242424] p-8 rounded-xl text-center border border-white/5 hover:border-[#FF5F1F]/30 transition-all transform hover:-translate-y-1" },
+            React.createElement('div', { className: "mb-4 bg-[#FF5F1F]/10 p-4 rounded-full w-fit mx-auto" }, badge.icon),
+            React.createElement('h4', { className: "font-heading text-2xl mb-1 uppercase italic text-white" }, badge.label),
+            React.createElement('p', { className: "text-[10px] text-gray-500 tracking-widest uppercase" }, badge.sub)
+          ))
+        )
+      );
+
+      const Footer = () => {
+        const [showProtocols, setShowProtocols] = useState(false);
+        return React.createElement('footer', { className: "bg-[#111111] pt-24 pb-12 px-6 border-t border-white/5" },
+          React.createElement('div', { className: "max-w-7xl mx-auto grid md:grid-cols-4 gap-12 mb-20" },
+            React.createElement('div', { className: "md:col-span-2" },
+              React.createElement('h3', { className: "font-heading text-5xl text-[#FF5F1F] italic mb-6 uppercase" }, "DON'T MISS THE NEXT DROP."),
+              React.createElement('p', { className: "text-gray-500 text-xs uppercase mb-8 max-w-sm tracking-widest font-light" }, "SECURE EARLY ACCESS TO LIMITED EDITION SILHOUETTES AND CURATED HYBRID GEAR."),
+              React.createElement('div', { className: "flex gap-2 max-w-md" },
+                React.createElement('input', { type: "email", placeholder: "Your secure email", className: "flex-1 bg-white/5 border border-white/10 p-4 rounded focus:border-[#FF5F1F] outline-none text-white text-sm" }),
+                React.createElement('button', { className: "bg-[#FF5F1F] px-8 font-bold hover:bg-[#e0531b] transition-all" }, React.createElement(Send, { className: "w-5 h-5 text-white" }))
+              )
+            ),
+            React.createElement('div', null,
+              React.createElement('h4', { className: "text-gray-500 text-[10px] font-bold uppercase mb-6 tracking-widest" }, "LOGISTICS HUB"),
+              React.createElement('ul', { className: "space-y-4" },
+                React.createElement('li', null, React.createElement('span', { className: "text-gray-600 text-[9px] font-bold uppercase block mb-2" }, "REAL-TIME TRACKING:")),
+                React.createElement('li', null, React.createElement('a', { href: "https://www.paxi.co.za/track-parcel", target: "_blank", className: "text-gray-400 hover:text-[#FF5F1F] text-xs flex items-center justify-between p-3 bg-white/5 border border-white/5 rounded group" }, "PAXI SYSTEM", React.createElement(ExternalLink, { className: "w-3 h-3" }))),
+                React.createElement('li', null, React.createElement('a', { href: "https://www.pudo.co.za/track-shipment.php", target: "_blank", className: "text-gray-400 hover:text-[#FF5F1F] text-xs flex items-center justify-between p-3 bg-white/5 border border-white/5 rounded group" }, "PUDO SYSTEM", React.createElement(ExternalLink, { className: "w-3 h-3" }))),
+                React.createElement('li', null, React.createElement('a', { href: "https://portal.thecourierguy.co.za/track", target: "_blank", className: "text-gray-400 hover:text-[#FF5F1F] text-xs flex items-center justify-between p-3 bg-white/5 border border-white/5 rounded group" }, "COURIER GUY", React.createElement(ExternalLink, { className: "w-3 h-3" }))),
+                React.createElement('li', null, React.createElement('button', { onClick: () => setShowProtocols(true), className: "text-gray-400 hover:text-[#FF5F1F] text-sm border-b border-gray-700 pb-0.5 mt-2 transition-all" }, "SHIPPING PROTOCOLS")),
+                React.createElement('li', null, React.createElement('a', { href: "https://wa.me/27693506543", target: "_blank", className: "flex items-center gap-2 text-gray-400 hover:text-[#FF5F1F] text-sm mt-4 bg-[#25D366]/10 p-3 rounded border border-[#25D366]/20" }, 
+                  React.createElement(MessageCircle, { className: "w-5 h-5 text-[#25D366]" }), "WHATSAPP: 0693506543"
+                ))
+              )
+            ),
+            React.createElement('div', null,
+              React.createElement('h4', { className: "text-gray-500 text-[10px] font-bold uppercase mb-6 tracking-widest" }, "CONNECT"),
+              React.createElement('div', { className: "flex gap-6" },
+                React.createElement('a', { href: "#", className: "text-gray-400 hover:text-[#FF5F1F]" }, React.createElement(Instagram, { className: "w-6 h-6" })),
+                React.createElement('a', { href: "#", className: "text-gray-400 hover:text-[#FF5F1F]" }, React.createElement(Twitter, { className: "w-6 h-6" })),
+                React.createElement('a', { href: "#", className: "text-gray-400 hover:text-[#FF5F1F]" }, React.createElement(Facebook, { className: "w-6 h-6" }))
+              )
+            )
+          ),
+          React.createElement('div', { className: "max-w-7xl mx-auto pt-12 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6" },
+            React.createElement('div', { className: "flex gap-6 text-[9px] text-gray-600 uppercase tracking-widest" },
+              React.createElement('a', { href: "#" }, "Privacy Policy"),
+              React.createElement('a', { href: "#" }, "Terms of Service"),
+              React.createElement('a', { href: "#" }, "Order Portal")
+            ),
+            React.createElement('p', { className: "text-gray-600 text-[10px] uppercase tracking-widest" }, "© 2026 THE HYBRID SHOP. BUILT FOR THE STREETS."),
+            React.createElement('div', { className: "text-[10px] text-gray-600 uppercase tracking-widest flex items-center gap-2" }, 
+              "DEVELOPED BY ", React.createElement('span', { className: "text-[#FF5F1F] font-bold" }, "CODE&CANVAS DIGITAL SOLUTIONS")
+            )
+          ),
+          
+          // Shipping Protocols Modal
+          showProtocols && React.createElement('div', { className: "fixed inset-0 z-[100] flex items-center justify-center p-6 bg-black/90 backdrop-blur-md" },
+            React.createElement('div', { className: "bg-[#1A1A1A] w-full max-w-2xl rounded-2xl border border-white/10 shadow-2xl relative overflow-hidden animate-in zoom-in" },
+              React.createElement('button', { onClick: () => setShowProtocols(false), className: "absolute top-6 right-6 p-2 bg-white/5 rounded-full text-gray-400 hover:text-white" }, React.createElement(X, { className: "w-6 h-6" })),
+              React.createElement('div', { className: "p-10 md:p-14" },
+                React.createElement('h2', { className: "font-heading text-5xl italic text-[#FF5F1F] mb-2 uppercase" }, "SHIPPING PROTOCOLS"),
+                React.createElement('p', { className: "text-gray-500 text-xs uppercase tracking-widest mb-10" }, "DEPLOYMENT STANDARDS FOR HYBRID GEAR."),
+                React.createElement('div', { className: "space-y-8" },
+                  [
+                    { icon: React.createElement(Clock, { className: "w-6 h-6 text-[#FF5F1F]" }), title: "Processing Window", desc: "Orders are processed within 24-48 hours. Tracking codes are issued once the protocol is finalized with our courier network." },
+                    { icon: React.createElement(MapPin, { className: "w-6 h-6 text-[#FF5F1F]" }), title: "Nationwide Deployment", desc: "PAXI System (7-9 Days), Pudo Locker Network (1-4 Days), Courier Guy Premium (1-3 Days Door-to-Door)." },
+                    { icon: React.createElement(Shield, { className: "w-6 h-6 text-[#FF5F1F]" }), title: "Transit Security", desc: "All drops are shipped with verified tracking. ICE and Jewelry items utilize strictly high-security premium tracked protocols." }
+                  ].map((p, i) => React.createElement('div', { key: i, className: "flex gap-6 items-start" },
+                    React.createElement('div', { className: "mt-1 p-3 bg-white/5 rounded-full" }, p.icon),
+                    React.createElement('div', null,
+                      React.createElement('h4', { className: "font-bold text-white text-sm uppercase tracking-widest" }, p.title),
+                      React.createElement('p', { className: "text-gray-400 text-xs mt-2 leading-relaxed" }, p.desc)
+                    )
+                  ))
+                ),
+                React.createElement('button', { onClick: () => setShowProtocols(false), className: "w-full bg-[#FF5F1F] py-5 font-bold uppercase mt-12 hover:bg-[#e0531b] transition-all rounded shadow-lg shadow-[#FF5F1F]/20" }, "ACKNOWLEDGE PROTOCOLS")
+              )
+            )
+          )
+        );
+      };
+
+      const App = () => {
+        const [page, setPage] = useState('home');
+        
+        const renderContent = () => {
+          if (page === 'home') return React.createElement(React.Fragment, null,
+            React.createElement(Hero, { onShopNow: () => { setPage('drops'); window.scrollTo(0,0); } }),
+            React.createElement(ProductGrid, { categoryFilter: "Sneakers", title: "THE PERFECT MATCH: ELITE KICKS", subtitle: "Curated sneaker drops from the world's most elusive silhouettes.", onViewAll: () => setPage('sneakers') }),
+            React.createElement(ProductGrid, { categoryFilter: "Caps", title: "CROWNED HEADS: FITTED CAPS", subtitle: "Premium fitted crowns to complete your hybrid street arsenal.", onViewAll: () => setPage('caps') }),
+            React.createElement(ProductGrid, { categoryFilter: "Loafers", title: "TIMELESS STEPS: STREET LUXE", subtitle: "Refined penny and tassel silhouettes for the multi-dimensional wardrobe.", onViewAll: () => setPage('loafers') }),
+            React.createElement(ProductGrid, { categoryFilter: "Jewelry", title: "THE FINAL ACCENT: ICE", subtitle: "VVS compasses, skeleton watches, and heritage gold link selections.", onViewAll: () => setPage('jewelry') }),
+            React.createElement(ShippingCalculator),
+            React.createElement(SocialTicker)
+          );
+
+          if (page === 'drops') return React.createElement('div', { className: "pt-24 min-h-screen bg-[#1A1A1A]" },
+            React.createElement('section', { className: "py-24 px-6 max-w-7xl mx-auto" },
+              React.createElement('h2', { className: "text-6xl font-heading italic mb-4 uppercase" }, "FRESH ARRIVALS"),
+              React.createElement('p', { className: "text-gray-400 uppercase text-xs tracking-[0.5em] mb-16" }, "LATEST DEPLOYMENT INVENTORY"),
+              React.createElement(ProductGrid, { title: "HYBRID VAULT DROPS", subtitle: "Every item in the vault, ready for shipment." })
+            ),
+            React.createElement(SocialTicker)
+          );
+
+          const catName = page.charAt(0).toUpperCase() + page.slice(1);
+          return React.createElement('div', { className: "pt-24 min-h-screen bg-[#1A1A1A]" },
+            React.createElement(ProductGrid, { 
+              title: catName.toUpperCase() + " COLLECTION", 
+              subtitle: `Browse our full selection of ${catName}.`, 
+              categoryFilter: catName 
+            }),
+            React.createElement(SocialTicker)
+          );
+        };
+
+        return React.createElement('div', { className: "min-h-screen bg-[#1A1A1A] text-white selection:bg-[#FF5F1F]" },
+          React.createElement(Header, { activePage: page, setPage: setPage }),
+          React.createElement('main', null, renderContent()),
+          React.createElement(Footer)
+        );
+      };
+
+      const root = ReactDOM.createRoot(document.getElementById('root'));
+      root.render(React.createElement(App));
+    </script>
+  </body>
+</html>
